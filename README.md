@@ -74,6 +74,41 @@ gh attestation verify <file> --repo devops-actions/<repo> \
 **Workflow**: `actions-dependencies.yml`  
 **Purpose**: Track and manage action dependencies
 
+## Action repository security review skill
+
+[github-action-security-review](.github/skills/github-action-security-review/SKILL.md)
+reviews JavaScript, composite and Docker action implementations: capabilities,
+input-to-sink flows, shipped versus downloaded dependencies, third-party uploads,
+caller permissions and repository footprint. Static, read-only inspection is the
+default; the skill does not execute target code or authorize network access.
+
+This shared tooling repository is the source of truth, not an organization-wide
+automatic skill installation. In a supported Copilot host, copy the **entire**
+`.github/skills/github-action-security-review` directory from a reviewed commit
+into the target repository's `.github/skills/`, or into `~/.copilot/skills/` for
+personal cross-project use. Record the source repository and commit; review diffs
+before replacing a copy. Default-branch installation is only available after the
+skill is integrated there; feature-branch copies require that exact revision.
+
+Where supported, GitHub CLI's **public-preview** `gh skill` commands can preview
+and install it (see [GitHub's installation guidance](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills)):
+
+```shell
+gh skill preview devops-actions/.github github-action-security-review
+gh skill install devops-actions/.github github-action-security-review --pin <reviewed-commit-sha>
+```
+
+Check `gh skill --help` for host/version support. Pinned installations are skipped
+by updates; inspect and reinstall with a new reviewed pin deliberately. No install
+command is needed merely to read the skill. Invoke it with a target and revision,
+for example: "Use github-action-security-review to review this action repository
+at the checked-out commit, offline; do not execute its code."
+
+[Offline evaluation](tests/github-action-security-review/README.md) provides
+synthetic JS/bundle, composite/nested and Docker/dynamic-download cases, expected
+security reasoning and a runnable standard-library coverage checker. The checker
+does not replace semantic review.
+
 ## 🤝 Contributing
 
 To add or modify reusable workflows:

@@ -7,6 +7,15 @@ DevOps-Actions is an organization by [@rajbos](https://github.com/rajbos) to hol
 
 Reach out to Rob on [Mastodon](https://mstdn.social/@Rob_Bos) or read more info on his blog [https://devopsjournal.io](https://devopsjournal.io).
 
+## Shared action review tooling
+
+The [action repository security review skill](https://github.com/devops-actions/.github/tree/main/.github/skills/github-action-security-review)
+helps inspect action code, inputs, dependencies, uploads and footprint without
+executing the reviewed action. It must be installed/copied into the reviewing
+project or personal skills directory; this organization profile does not make
+it automatically available to other repositories. See the
+[setup and offline evaluation guidance](https://github.com/devops-actions/.github#action-repository-security-review-skill).
+
 ## OSSF Scorecard Overview
 
 <!-- OSSF-SCORECARD-START -->
