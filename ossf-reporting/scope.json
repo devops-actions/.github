@@ -3,6 +3,7 @@
     "devops-actions": {
       "included": [
         "action-get-tag",
+        "action-template",
         "actionlint",
         "azure-appservice-settings",
         "github-copilot-pr-analysis",
