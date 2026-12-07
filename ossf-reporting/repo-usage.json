@@ -1,6 +1,6 @@
 {
   "devops-actions/action-template": 0,
-  "devops-actions/actionlint": 414,
+  "devops-actions/actionlint": 416,
   "devops-actions/azure-appservice-settings": 6,
   "devops-actions/github-copilot-pr-analysis": 2,
   "devops-actions/issue-comment-tag": 285,
