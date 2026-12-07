@@ -232,12 +232,17 @@
             "score": 6.7,
             "date": "2026-11-19T00:15:01Z",
             "commit": "77ff48059cc4f62009e161b0184fcafb13257457"
+          },
+          {
+            "score": 7.1,
+            "date": "2026-11-28T09:17:50Z",
+            "commit": "068cc7c0910adff085febbd806d6139a222c9378"
           }
         ],
         "current": {
-          "score": 7.1,
-          "date": "2026-11-28T09:17:50Z",
-          "commit": "068cc7c0910adff085febbd806d6139a222c9378"
+          "score": 6.8,
+          "date": "2026-12-05T09:39:46Z",
+          "commit": "852e48df64e0dca2cc1472d4981b6565beea556b"
         }
       },
       "load-available-actions": {
@@ -431,12 +436,17 @@
             "score": 6.8,
             "date": "2026-11-19T08:15:20Z",
             "commit": "8691c9c914ffe6fea336d647e42f0431de9392b3"
+          },
+          {
+            "score": 7.6,
+            "date": "2026-11-28T09:21:10Z",
+            "commit": "7c4e8340f286b6741b886359a223011b825a1eea"
           }
         ],
         "current": {
-          "score": 7.6,
-          "date": "2026-11-28T09:21:10Z",
-          "commit": "7c4e8340f286b6741b886359a223011b825a1eea"
+          "score": 7.3,
+          "date": "2026-12-05T09:42:35Z",
+          "commit": "785fe9a83c78200aa0145da47d7cb81b912526a2"
         }
       },
       "issue-comment-tag": {
@@ -640,12 +650,17 @@
             "score": 5.9,
             "date": "2026-11-21T08:38:32Z",
             "commit": "d142a09c7661623a1f80b4267ee80ee321c20e3c"
+          },
+          {
+            "score": 6.7,
+            "date": "2026-11-28T09:14:52Z",
+            "commit": "1c592a9d3c3fef28777c4b572dada9e54cec60d0"
           }
         ],
         "current": {
-          "score": 6.7,
-          "date": "2026-11-28T09:14:52Z",
-          "commit": "1c592a9d3c3fef28777c4b572dada9e54cec60d0"
+          "score": 6.5,
+          "date": "2026-12-05T09:37:45Z",
+          "commit": "c7a4a1df2ebe79bbceaf58d633df9c7b9f1c32ec"
         }
       },
       "action-get-tag": {
@@ -1108,12 +1123,17 @@
             "score": 6.7,
             "date": "2026-11-22T10:44:53Z",
             "commit": "c8bc02464648ee4b97f7a1f81498589927796c19"
+          },
+          {
+            "score": 7.5,
+            "date": "2026-11-28T09:13:41Z",
+            "commit": "4c6281cc1e5367e2800cbaeb33d00157e6eb3596"
           }
         ],
         "current": {
-          "score": 7.5,
-          "date": "2026-11-28T09:13:41Z",
-          "commit": "4c6281cc1e5367e2800cbaeb33d00157e6eb3596"
+          "score": 7.2,
+          "date": "2026-12-05T09:36:05Z",
+          "commit": "3f5465fee4d20d5b74bd4fae6bb0354316dd0757"
         }
       },
       "load-used-actions": {
@@ -1689,12 +1709,17 @@
             "score": 6.8,
             "date": "2026-11-22T15:57:57Z",
             "commit": "2344e258b5e8b1bd83b53f14271a410f7a4f5a44"
+          },
+          {
+            "score": 7.5,
+            "date": "2026-11-28T10:38:10Z",
+            "commit": "ce34d13df0c1b52ef980bf3a80282cd600f97681"
           }
         ],
         "current": {
-          "score": 7.5,
-          "date": "2026-11-28T10:38:10Z",
-          "commit": "ce34d13df0c1b52ef980bf3a80282cd600f97681"
+          "score": 7.4,
+          "date": "2026-12-05T10:55:34Z",
+          "commit": "4572a62a806a85101383f7cd15bf28cb3a237df8"
         }
       },
       "docker-action-demo2": {
@@ -1881,12 +1906,17 @@
             "score": 6.8,
             "date": "2026-11-21T08:42:49Z",
             "commit": "2e022bb2e93e817e8f376f630c4c8d898ee01ace"
+          },
+          {
+            "score": 7.6,
+            "date": "2026-11-28T09:21:29Z",
+            "commit": "38793c62fa805e3afae355ea594958b4b1ba1230"
           }
         ],
         "current": {
-          "score": 7.6,
-          "date": "2026-11-28T09:21:29Z",
-          "commit": "38793c62fa805e3afae355ea594958b4b1ba1230"
+          "score": 7.2,
+          "date": "2026-12-05T09:42:42Z",
+          "commit": "f8fa0829df71fc48896ff5b2c252bf2dc165fc7e"
         }
       },
       "github-copilot-pr-analysis": {
@@ -1970,12 +2000,17 @@
             "score": 6.6,
             "date": "2026-06-20T05:50:17Z",
             "commit": "277796425e8c39349d6dc44348e2f7ec9ce6fd2d"
+          },
+          {
+            "score": 6.4,
+            "date": "2026-11-19T00:12:16Z",
+            "commit": "47db42e77fb7616b3173755ff30bb2e5a76c3833"
           }
         ],
         "current": {
-          "score": 6.4,
-          "date": "2026-11-19T00:12:16Z",
-          "commit": "47db42e77fb7616b3173755ff30bb2e5a76c3833"
+          "score": 6.1,
+          "date": "2026-12-05T09:28:45Z",
+          "commit": "2eb94b2cff97518ed957242b9a01597dd814be04"
         }
       },
       "secure-action-inputs": {
@@ -2019,12 +2054,17 @@
             "score": 6.5,
             "date": "2026-11-21T08:29:29Z",
             "commit": "9b6621509396e91b24ff38ce209e1f8d017c1683"
+          },
+          {
+            "score": 7.5,
+            "date": "2026-11-28T09:04:19Z",
+            "commit": "c8331a2f168f932e6ab8d44f9fbd4800a2e00331"
           }
         ],
         "current": {
-          "score": 7.5,
-          "date": "2026-11-28T09:04:19Z",
-          "commit": "c8331a2f168f932e6ab8d44f9fbd4800a2e00331"
+          "score": 7.2,
+          "date": "2026-12-05T09:25:50Z",
+          "commit": "b0fc7ecc36a698dad76628aefff1a7ad8eae52b7"
         }
       },
       "load-dependents-count": {
