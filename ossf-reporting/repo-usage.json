@@ -1,9 +1,9 @@
 {
   "devops-actions/action-template": 0,
-  "devops-actions/actionlint": 422,
+  "devops-actions/actionlint": 425,
   "devops-actions/azure-appservice-settings": 6,
   "devops-actions/github-copilot-pr-analysis": 2,
-  "devops-actions/issue-comment-tag": 288,
+  "devops-actions/issue-comment-tag": 293,
   "devops-actions/json-to-file": 58,
   "devops-actions/load-available-actions": 18,
   "devops-actions/load-dependents-count": 1,
