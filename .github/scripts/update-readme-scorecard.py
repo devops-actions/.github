@@ -149,7 +149,8 @@ def create_simple_table(repos, usage_counts=None, stars_forks=None, repo_status=
             row += "|" + "|".join(create_status_cells(repo, repo_status.get(repo['full_name'], {})))
 
         if usage_counts:
-            count = usage_counts.get(repo['full_name'], 0)
+            # A missing count means the lookup failed, which is not the same as 0 dependents
+            count = usage_counts.get(repo['full_name'], '-')
             dependents_url = f"https://github.com/{repo['full_name']}/network/dependents"
             row += f"|[{count}]({dependents_url})"
 
