@@ -85,7 +85,7 @@
       "reliability": "Excellent"
     },
     "release": {
-      "commits_since": 18,
+      "commits_since": 20,
       "date": "2026-11-19",
       "tag": "v4.0.0"
     },
@@ -98,9 +98,9 @@
       "reliability": "Excellent"
     },
     "release": {
-      "commits_since": 24,
-      "date": "2026-11-19",
-      "tag": "v1.0.0"
+      "commits_since": 0,
+      "date": "2026-12-24",
+      "tag": "v1.0.1"
     },
     "runtime": "docker"
   },
