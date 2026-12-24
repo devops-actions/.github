@@ -109,6 +109,8 @@ jobs:
       # lands the PR, which then triggers the scorecard monitor to rebuild the README.
       - name: Get GitHub App token
         id: app-token
+        # OIDC needs no private key, but the linter only knows older versions of this action
+        # actionlint ignore=private-key
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           # Client ID of automating-github-devops-actions, not a secret
