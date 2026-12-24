@@ -247,12 +247,17 @@
             "score": 6.9,
             "date": "2026-12-08T19:34:39Z",
             "commit": "e6d53dfdf547dd78554cb615d235e37363dd6594"
+          },
+          {
+            "score": 6.8,
+            "date": "2026-12-19T06:49:36Z",
+            "commit": "e4eb3da8c69f6184c20b13f388c2683d9a91f1c9"
           }
         ],
         "current": {
-          "score": 6.8,
-          "date": "2026-12-19T06:49:36Z",
-          "commit": "e4eb3da8c69f6184c20b13f388c2683d9a91f1c9"
+          "score": 7,
+          "date": "2026-12-22T15:02:44Z",
+          "commit": "6d70d93b2b66f544a3497d68ebec2cfa65ea53d0"
         }
       },
       "load-available-actions": {
@@ -456,12 +461,17 @@
             "score": 7.3,
             "date": "2026-12-05T09:42:35Z",
             "commit": "785fe9a83c78200aa0145da47d7cb81b912526a2"
+          },
+          {
+            "score": 7.2,
+            "date": "2026-12-19T06:52:23Z",
+            "commit": "ef44bfc1cbb656a20932e7388fa4d28cff423d4a"
           }
         ],
         "current": {
-          "score": 7.2,
-          "date": "2026-12-19T06:52:23Z",
-          "commit": "ef44bfc1cbb656a20932e7388fa4d28cff423d4a"
+          "score": 7.3,
+          "date": "2026-12-24T16:36:28Z",
+          "commit": "75927682cb4c5fa3d6bb0d8b1fd9db337acf072e"
         }
       },
       "issue-comment-tag": {

@@ -85,7 +85,7 @@
       "reliability": "Excellent"
     },
     "release": {
-      "commits_since": 16,
+      "commits_since": 18,
       "date": "2026-11-19",
       "tag": "v4.0.0"
     },
