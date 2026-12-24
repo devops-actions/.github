@@ -17,9 +17,55 @@ on:
 permissions:
   contents: read
 
+# The org GitHub App signs in through OIDC: it trusts this workflow file on main through a
+# workload federation policy (org settings > GitHub Apps). Only the jobs that need the app
+# get `id-token: write`, because every step in such a job can act as the app.
 jobs:
+  repo-status:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # sign in as the org GitHub App
+    outputs:
+      status: ${{ steps.status.outputs.status }}
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # GITHUB_TOKEN cannot read the code quality findings of other repos. This needs the
+      # "Code quality: read" permission on the org GitHub App; without it this step fails
+      # and the previous ratings (with their check date) are kept.
+      - name: Get GitHub App token for code quality findings
+        id: quality-token
+        continue-on-error: true
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          # Client ID of automating-github-devops-actions, not a secret
+          client-id: Iv1.8fc1632374fc0994
+          owner: ${{ github.repository_owner }}
+          permission-code-quality: read
+
+      - name: Fetch release, runtime and code quality status
+        id: status
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CODE_QUALITY_TOKEN: ${{ steps.quality-token.outputs.token }}
+        run: |
+          echo "Fetching release, runtime and code quality status for repos in scope..."
+          python3 .github/scripts/fetch-repo-status.py
+          echo "status=$(jq -c . ossf-reporting/repo-status.json)" >> "$GITHUB_OUTPUT"
+
   security-scoring:
     runs-on: ubuntu-latest
+    needs: repo-status
+    # The other data is still worth updating when the status could not be fetched
+    if: ${{ !cancelled() }}
     permissions:
       # Read only: report updates go through a PR opened with the org GitHub App token,
       # because main requires a PR with passing checks (a direct push is rejected).
@@ -61,7 +107,7 @@ jobs:
           scope: ossf-reporting/scope.json
           database: ossf-reporting/database.json
           report: ossf-reporting/openssf-scorecard-report.md
-          # Committed through the PR at the end of this job instead (main rejects direct pushes).
+          # Committed through the PR in the create-pr job instead (main rejects direct pushes).
           auto-commit: false
           auto-push: false
           generate-issue: true
@@ -84,40 +130,58 @@ jobs:
           echo "Fetching stars and forks for repos in scope..."
           python3 .github/scripts/fetch-stars-forks.py
 
-      # GITHUB_TOKEN cannot read the code quality findings of other repos. This needs the
-      # "Code quality: read" permission on the org GitHub App; without it this step fails
-      # and the previous ratings (with their check date) are kept.
-      - name: Get GitHub App token for code quality findings
-        id: quality-token
-        continue-on-error: true
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ vars.DEVOPS_ACTIONS_APPLICATION_ID }}
-          private-key: ${{ secrets.DEVOPS_ACTIONS_APPLICATION_KEY }}
-          owner: ${{ github.repository_owner }}
-          permission-code-quality: read
-
-      - name: Fetch release, runtime and code quality status
+      - name: Save release, runtime and code quality status
+        if: needs.repo-status.outputs.status != ''
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CODE_QUALITY_TOKEN: ${{ steps.quality-token.outputs.token }}
-        run: |
-          echo "Fetching release, runtime and code quality status for repos in scope..."
-          python3 .github/scripts/fetch-repo-status.py
+          STATUS: ${{ needs.repo-status.outputs.status }}
+        run: jq . <<< "$STATUS" > ossf-reporting/repo-status.json
 
       - name: Update README files with scorecard data
         run: |
           echo "Updating README files with scorecard information..."
           python3 .github/scripts/update-readme-scorecard.py
 
+      - name: Upload the report updates
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report-updates
+          path: |
+            profile/README.md
+            ossf-reporting
+          if-no-files-found: error
+          retention-days: 7
+
+  create-pr:
+    runs-on: ubuntu-latest
+    needs: security-scoring
+    # Without this, a failed repo-status job would skip this job as well
+    if: ${{ !cancelled() && needs.security-scoring.result == 'success' }}
+    permissions:
+      contents: read
+      id-token: write # sign in as the org GitHub App
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the report updates
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: report-updates
+
       # A PR opened with GITHUB_TOKEN would not trigger the required checks on main, so
       # use the org GitHub App token: the checks run and auto-merge lands the PR.
       - name: Get GitHub App token
         id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
-          client-id: ${{ vars.DEVOPS_ACTIONS_APPLICATION_ID }}
-          private-key: ${{ secrets.DEVOPS_ACTIONS_APPLICATION_KEY }}
+          # Client ID of automating-github-devops-actions, not a secret
+          client-id: Iv1.8fc1632374fc0994
           permission-contents: write
           permission-pull-requests: write
 
