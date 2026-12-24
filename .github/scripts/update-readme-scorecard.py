@@ -78,10 +78,53 @@ def load_stars_forks(stars_forks_path):
         return {}
 
 
-def create_simple_table(repos, usage_counts=None, stars_forks=None):
-    """Create a simple table with repo name, badge, and optionally used-by count, stars, and forks."""
+def load_repo_status(status_path):
+    """Load release, runtime and code quality information from the JSON file."""
+    if not status_path.exists():
+        return {}
+    try:
+        with open(status_path, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except (json.JSONDecodeError, OSError):
+        return {}
+
+
+def create_status_cells(repo, status):
+    """Create the release, commits since release, runtime and code quality cells for a repo."""
+    release = status.get('release')
+    quality = status.get('quality')
+    cells = ['-', '-', status.get('runtime') or '-', '-', '-']
+    if release:
+        tag = release['tag']
+        cells[0] = f"[{tag}]({repo['url']}/releases/tag/{tag}) ({release['date']})"
+        cells[1] = f"[{release['commits_since']}]({repo['url']}/compare/{tag}...HEAD)"
+    if quality:
+        cells[3] = quality['maintainability']
+        cells[4] = quality['reliability']
+    return cells
+
+
+def create_quality_note(repo_status):
+    """Explain where the code quality ratings come from and how old they are."""
+    checked = [s['quality']['checked'] for s in repo_status.values() if s.get('quality')]
+    if not checked:
+        return ''
+    return (
+        "\n\nMaintainability and reliability are calculated from the open "
+        "[GitHub Code Quality](https://docs.github.com/en/code-security/code-quality/reference/metrics-and-ratings) "
+        "findings, without the generated `dist` folder, so they can differ from the rating GitHub shows. "
+        f"`-` means not available. Ratings last checked on {min(checked)}."
+    )
+
+
+def create_simple_table(repos, usage_counts=None, stars_forks=None, repo_status=None):
+    """Create a simple table with repo name, badge, and optionally status, used-by count, stars, and forks."""
     headers = ["|Repo", "Score"]
     separators = ["|---", "---"]
+    if repo_status:
+        status_headers = ["Latest release", "Commits since release", "Runtime", "Maintainability", "Reliability"]
+        headers.extend(status_headers)
+        separators.extend(["---"] * len(status_headers))
     if usage_counts:
         headers.append("Dependents")
         separators.append("---")
@@ -102,6 +145,9 @@ def create_simple_table(repos, usage_counts=None, stars_forks=None):
 
         row = f"|[{repo['short_name']}]({repo['url']})|{badge_url}"
 
+        if repo_status:
+            row += "|" + "|".join(create_status_cells(repo, repo_status.get(repo['full_name'], {})))
+
         if usage_counts:
             count = usage_counts.get(repo['full_name'], 0)
             dependents_url = f"https://github.com/{repo['full_name']}/network/dependents"
@@ -114,7 +160,7 @@ def create_simple_table(repos, usage_counts=None, stars_forks=None):
         row += "|"
         lines.append(row)
 
-    return '\n'.join(lines)
+    return '\n'.join(lines) + create_quality_note(repo_status or {})
 
 
 def update_readme_file(readme_path, table_content, marker_start, marker_end):
@@ -147,6 +193,7 @@ def main():
     report_path = repo_root / 'ossf-reporting' / 'openssf-scorecard-report.md'
     usage_path = repo_root / 'ossf-reporting' / 'repo-usage.json'
     stars_forks_path = repo_root / 'ossf-reporting' / 'repo-stars-forks.json'
+    status_path = repo_root / 'ossf-reporting' / 'repo-status.json'
     profile_readme = repo_root / 'profile' / 'README.md'
 
     # Check if report exists
@@ -180,8 +227,15 @@ def main():
     else:
         print("No stars/forks data found, 'Stars'/'Forks' columns will be omitted")
 
+    # Load release, runtime and code quality data (optional - columns are only added if data exists)
+    repo_status = load_repo_status(status_path)
+    if repo_status:
+        print(f"Loaded status for {len(repo_status)} repositories")
+    else:
+        print("No status data found, release, runtime and code quality columns will be omitted")
+
     # Create table content
-    table_content = create_simple_table(repos, usage_counts or None, stars_forks or None)
+    table_content = create_simple_table(repos, usage_counts or None, stars_forks or None, repo_status or None)
 
     # Define markers for the sections
     marker_start = "<!-- OSSF-SCORECARD-START -->"

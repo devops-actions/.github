@@ -1,0 +1,159 @@
+{
+  "devops-actions/action-get-tag": {
+    "quality": {
+      "checked": "2026-12-24",
+      "maintainability": "Excellent",
+      "reliability": "Excellent"
+    },
+    "release": {
+      "commits_since": 2,
+      "date": "2026-12-09",
+      "tag": "v2.0.3"
+    },
+    "runtime": "node24"
+  },
+  "devops-actions/action-template": {
+    "quality": null,
+    "release": null,
+    "runtime": "composite"
+  },
+  "devops-actions/actionlint": {
+    "quality": null,
+    "release": {
+      "commits_since": 12,
+      "date": "2026-11-23",
+      "tag": "v2.0.1"
+    },
+    "runtime": "composite"
+  },
+  "devops-actions/azure-appservice-settings": {
+    "quality": {
+      "checked": "2026-12-24",
+      "maintainability": "Good",
+      "reliability": "Excellent"
+    },
+    "release": {
+      "commits_since": 14,
+      "date": "2026-11-19",
+      "tag": "v2.0.0"
+    },
+    "runtime": "node24"
+  },
+  "devops-actions/github-copilot-pr-analysis": {
+    "quality": {
+      "checked": "2026-12-24",
+      "maintainability": "Good",
+      "reliability": "Excellent"
+    },
+    "release": {
+      "commits_since": 233,
+      "date": "2026-04-14",
+      "tag": "v0.0.6"
+    },
+    "runtime": "composite"
+  },
+  "devops-actions/issue-comment-tag": {
+    "quality": {
+      "checked": "2026-12-24",
+      "maintainability": "Excellent",
+      "reliability": "Excellent"
+    },
+    "release": {
+      "commits_since": 10,
+      "date": "2026-11-19",
+      "tag": "v1.0.0"
+    },
+    "runtime": "node24"
+  },
+  "devops-actions/json-to-file": {
+    "quality": {
+      "checked": "2026-12-24",
+      "maintainability": "Good",
+      "reliability": "Excellent"
+    },
+    "release": {
+      "commits_since": 25,
+      "date": "2026-11-19",
+      "tag": "v2.0.0"
+    },
+    "runtime": "node24"
+  },
+  "devops-actions/load-available-actions": {
+    "quality": {
+      "checked": "2026-12-24",
+      "maintainability": "Good",
+      "reliability": "Excellent"
+    },
+    "release": {
+      "commits_since": 16,
+      "date": "2026-11-19",
+      "tag": "v4.0.0"
+    },
+    "runtime": "node24"
+  },
+  "devops-actions/load-dependents-count": {
+    "quality": {
+      "checked": "2026-12-24",
+      "maintainability": "Excellent",
+      "reliability": "Excellent"
+    },
+    "release": {
+      "commits_since": 24,
+      "date": "2026-11-19",
+      "tag": "v1.0.0"
+    },
+    "runtime": "docker"
+  },
+  "devops-actions/load-runner-info": {
+    "quality": {
+      "checked": "2026-12-24",
+      "maintainability": "Excellent",
+      "reliability": "Excellent"
+    },
+    "release": {
+      "commits_since": 2,
+      "date": "2026-12-19",
+      "tag": "v3.0.1"
+    },
+    "runtime": "node24"
+  },
+  "devops-actions/load-used-actions": {
+    "quality": {
+      "checked": "2026-12-24",
+      "maintainability": "Good",
+      "reliability": "Excellent"
+    },
+    "release": {
+      "commits_since": 26,
+      "date": "2026-11-19",
+      "tag": "v3.0.0"
+    },
+    "runtime": "node24"
+  },
+  "devops-actions/secure-action-inputs": {
+    "quality": {
+      "checked": "2026-12-24",
+      "maintainability": "Good",
+      "reliability": "Poor"
+    },
+    "release": {
+      "commits_since": 18,
+      "date": "2026-11-23",
+      "tag": "v2.0.1"
+    },
+    "runtime": "node24"
+  },
+  "devops-actions/variable-substitution": {
+    "quality": {
+      "checked": "2026-12-24",
+      "maintainability": "Good",
+      "reliability": "Fair"
+    },
+    "release": {
+      "commits_since": 18,
+      "date": "2026-11-22",
+      "tag": "v3.1.0"
+    },
+    "runtime": "node24"
+  }
+}

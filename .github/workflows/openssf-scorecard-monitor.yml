@@ -84,6 +84,27 @@ jobs:
           echo "Fetching stars and forks for repos in scope..."
           python3 .github/scripts/fetch-stars-forks.py
 
+      # GITHUB_TOKEN cannot read the code quality findings of other repos. This needs the
+      # "Code quality: read" permission on the org GitHub App; without it this step fails
+      # and the previous ratings (with their check date) are kept.
+      - name: Get GitHub App token for code quality findings
+        id: quality-token
+        continue-on-error: true
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.DEVOPS_ACTIONS_APPLICATION_ID }}
+          private-key: ${{ secrets.DEVOPS_ACTIONS_APPLICATION_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-code-quality: read
+
+      - name: Fetch release, runtime and code quality status
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CODE_QUALITY_TOKEN: ${{ steps.quality-token.outputs.token }}
+        run: |
+          echo "Fetching release, runtime and code quality status for repos in scope..."
+          python3 .github/scripts/fetch-repo-status.py
+
       - name: Update README files with scorecard data
         run: |
           echo "Updating README files with scorecard information..."
@@ -113,8 +134,10 @@ jobs:
             ossf-reporting/openssf-scorecard-report.md
             ossf-reporting/repo-usage.json
             ossf-reporting/repo-stars-forks.json
+            ossf-reporting/repo-status.json
           body: |
-            Automated update of the OpenSSF Scorecard report, dependents, stars and forks, and the
+            Automated update of the OpenSSF Scorecard report, dependents, stars and forks, release,
+            runtime and code quality status, and the
             repository table in the [organization profile README](${{ github.server_url }}/${{ github.repository }}/blob/main/profile/README.md)
             for the repositories in `ossf-reporting/scope.json`.
 
