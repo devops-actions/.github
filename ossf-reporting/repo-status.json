@@ -6,7 +6,7 @@
       "reliability": "Excellent"
     },
     "release": {
-      "commits_since": 2,
+      "commits_since": 4,
       "date": "2026-12-09",
       "tag": "v2.0.3"
     },
@@ -33,7 +33,7 @@
       "reliability": "Excellent"
     },
     "release": {
-      "commits_since": 18,
+      "commits_since": 20,
       "date": "2026-11-19",
       "tag": "v2.0.0"
     },
@@ -46,7 +46,7 @@
       "reliability": "Excellent"
     },
     "release": {
-      "commits_since": 233,
+      "commits_since": 235,
       "date": "2026-04-14",
       "tag": "v0.0.6"
     },
@@ -59,7 +59,7 @@
       "reliability": "Excellent"
     },
     "release": {
-      "commits_since": 10,
+      "commits_since": 12,
       "date": "2026-11-19",
       "tag": "v1.0.0"
     },
@@ -72,7 +72,7 @@
       "reliability": "Excellent"
     },
     "release": {
-      "commits_since": 25,
+      "commits_since": 27,
       "date": "2026-11-19",
       "tag": "v2.0.0"
     },
@@ -98,7 +98,7 @@
       "reliability": "Excellent"
     },
     "release": {
-      "commits_since": 0,
+      "commits_since": 2,
       "date": "2026-12-24",
       "tag": "v1.0.1"
     },
@@ -111,7 +111,7 @@
       "reliability": "Excellent"
     },
     "release": {
-      "commits_since": 9,
+      "commits_since": 11,
       "date": "2026-12-19",
       "tag": "v3.0.1"
     },
@@ -124,7 +124,7 @@
       "reliability": "Excellent"
     },
     "release": {
-      "commits_since": 26,
+      "commits_since": 28,
       "date": "2026-11-19",
       "tag": "v3.0.0"
     },
@@ -137,7 +137,7 @@
       "reliability": "Poor"
     },
     "release": {
-      "commits_since": 18,
+      "commits_since": 20,
       "date": "2026-11-23",
       "tag": "v2.0.1"
     },
