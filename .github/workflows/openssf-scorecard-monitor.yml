@@ -30,11 +30,11 @@ jobs:
       status: ${{ steps.status.outputs.status }}
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
@@ -46,7 +46,7 @@ jobs:
         continue-on-error: true
         # OIDC needs no private key, but the linter only knows older versions of this action
         # actionlint ignore=private-key
-        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           # Client ID of automating-github-devops-actions, not a secret
           client-id: Iv1.8fc1632374fc0994
@@ -76,11 +76,11 @@ jobs:
       issues: write
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
       
       - name: Close old OpenSSF Scorecard Report issues
         env:
@@ -104,7 +104,7 @@ jobs:
           fi
       
       - name: OpenSSF Scorecard Monitor
-        uses: ossf/scorecard-monitor@a3a9c4cfa0684480ec5f86fa178fc22c4394b69e # v2.0.0-beta8
+        uses: ossf/scorecard-monitor@v2.0.0-beta8
         with:
           scope: ossf-reporting/scope.json
           database: ossf-reporting/database.json
@@ -120,7 +120,7 @@ jobs:
           discovery-enabled: false
       
       - name: Fetch dependents counts
-        uses: devops-actions/load-dependents-count@bca32b6ebb167983f11d275f4eb7ad7497b657bc # v1.0.1
+        uses: devops-actions/load-dependents-count@v1.0.1
         with:
           scope-file: ossf-reporting/scope.json
           output-file: ossf-reporting/repo-usage.json
@@ -144,7 +144,7 @@ jobs:
           python3 .github/scripts/update-readme-scorecard.py
 
       - name: Upload the report updates
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: report-updates
           path: |
@@ -163,16 +163,16 @@ jobs:
       id-token: write # sign in as the org GitHub App
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Download the report updates
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        uses: actions/download-artifact@v8.0.2
         with:
           name: report-updates
 
@@ -182,7 +182,7 @@ jobs:
         id: app-token
         # OIDC needs no private key, but the linter only knows older versions of this action
         # actionlint ignore=private-key
-        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           # Client ID of automating-github-devops-actions, not a secret
           client-id: Iv1.8fc1632374fc0994
@@ -191,7 +191,7 @@ jobs:
 
       - name: Create Pull Request with the report updates
         id: cpr
-        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        uses: peter-evans/create-pull-request@v8.1.4
         with:
           token: ${{ steps.app-token.outputs.token }}
           commit-message: 'chore: update profile README with latest OpenSSF Scorecard data'
