@@ -28,15 +28,15 @@ jobs:
       scope: ${{ steps.check-changes.outputs.scope }}
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
       - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
 
       - name: Load available actions
-        uses: devops-actions/load-available-actions@980041ee734f9c0968210044dec1c3a1fe3481ee # v4.0.0
+        uses: devops-actions/load-available-actions@v4.0.0
         id: load-actions
         with:
           PAT: ${{ secrets.GITHUB_TOKEN }}
@@ -90,12 +90,12 @@ jobs:
       id-token: write # sign in as the org GitHub App
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
       - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
@@ -111,7 +111,7 @@ jobs:
         id: app-token
         # OIDC needs no private key, but the linter only knows older versions of this action
         # actionlint ignore=private-key
-        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           # Client ID of automating-github-devops-actions, not a secret
           client-id: Iv1.8fc1632374fc0994
@@ -120,7 +120,7 @@ jobs:
 
       - name: Create Pull Request
         id: cpr
-        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        uses: peter-evans/create-pull-request@v8.1.4
         with:
           token: ${{ steps.app-token.outputs.token }}
           commit-message: 'chore: update OSSF scorecard scope with discovered actions'

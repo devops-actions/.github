@@ -19,14 +19,14 @@ jobs:
     steps: 
     # checkout the source code to analyze
     - name: Harden the runner (Audit all outbound calls)
-      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      uses: step-security/harden-runner@v2.24.0
       with:
         egress-policy: audit
 
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/checkout@v7.0.1
 
     # run the actionlinter
-    - uses: devops-actions/actionlint@1127887bc5b38beddaafc906b5f293430ef6d255 # v2.0.1
+    - uses: devops-actions/actionlint@v2.0.1
       # trying to find a way to fail the workflow, but not block the PR, so far no luck with required workflows
       #continue-on-error: true
       

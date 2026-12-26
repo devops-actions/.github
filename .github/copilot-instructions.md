@@ -20,7 +20,8 @@ Community-health `.github` repository for the **devops-actions** organization. I
 - Root `copilot-instructions.md` — instructions for the multi-repo devops-actions workspace (a different file from this one; do not confuse them).
 
 ## Workflow conventions
-- **SHA-pin every action** to a full commit SHA, with the version as a trailing comment, e.g. `uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1`.
+- **Lock every action**: reference actions by full version tag, e.g. `uses: actions/checkout@v7.0.1`. `.github/workflows/actions.lock` locks each one to a commit SHA. Run `gh actions-lock` after changing any `uses:` and never edit the lockfile by hand.
+- **SHA-pin reusable workflows** from other repos to a full commit SHA with the version as a trailing comment, as the lockfile does not cover them.
 - **First step of every job** is `step-security/harden-runner` with `egress-policy: audit`.
 - **Minimal permissions**: set top-level `permissions: contents: read` (or less) and grant additional scopes per job only where needed.
 - Reusable workflows are consumed by action repos via small caller files, e.g. `uses: devops-actions/.github/.github/workflows/actions-example-checker.yml@main`. Reusable workflows targeting other repos must include `workflow_call` in `on:`.
