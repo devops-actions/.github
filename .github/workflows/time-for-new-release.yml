@@ -16,6 +16,10 @@ permissions:
 jobs:
   check-time-for-new-release:
     runs-on: ubuntu-latest
+    # Serialize runs in a repo, so parallel runs can't both miss the existing issue and open duplicates
+    concurrency:
+      group: time-for-new-release-${{ github.repository }}
+      cancel-in-progress: false
     steps:
       - name: Harden the runner (Audit all outbound calls)
         uses: step-security/harden-runner@v2.24.0
@@ -31,75 +35,61 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Get latest release/tag
-          try {
-            $release = gh api 'repos/{owner}/{repo}/releases/latest' | ConvertFrom-Json
-            $tag = $release.tag_name
-          } catch {
+          # Get the latest release from the API: git describe can pick another tag on the same history
+          $response = gh api 'repos/{owner}/{repo}/releases/latest' 2>&1 | Out-String
+          if ($LASTEXITCODE -eq 0) {
+            $tag = ($response | ConvertFrom-Json).tag_name
+          }
+          elseif ($response -match 'HTTP 404') {
             Write-Host "No releases found. Checking for tags..."
-            $tags = git tag --sort=-creatordate
-            if ($tags) {
-              $tag = $tags[0]
-              Write-Host "Found tag: $tag"
-            } else {
+            $tag = git tag --sort=-version:refname | Select-Object -First 1
+            if (-not $tag) {
               Write-Host "No tags or releases found. This might be the first release."
               echo "newrelease=false" >> $env:GITHUB_OUTPUT
-              return
+              exit 0
             }
           }
-          
-          # Get git describe info
-          $info = git describe --tags
-          
-          if ($null -eq $info) {
-            Write-Error "Error loading information from tags!"
-            return 1
+          else {
+            throw "Failed to load the latest release: $response"
           }
-          
-          echo "Git describe info: [$info]"
-          
-          # Handle case where we're exactly on a tag
-          if ($info -notmatch '-') {
-            echo "Currently on a tag, no commits since last release"
+          Write-Host "Latest release tag: [$tag]"
+
+          $commitsSinceLastTag = [int](git rev-list --count "$tag..HEAD")
+          if ($LASTEXITCODE -ne 0) { throw "Failed to count the commits since [$tag]" }
+          echo "Found [$commitsSinceLastTag] commits since [$tag]"
+          if ($commitsSinceLastTag -eq 0) {
             echo "newrelease=false" >> $env:GITHUB_OUTPUT
-            return
+            exit 0
           }
-          
-          $commitsSinceLastTag = $info.Split("-")[1]
-          echo "Found [$commitsSinceLastTag] commits since last tag"
-          
-          # Check for code changes to the action itself
-          # Exclude: docs, README, .github/workflows, test files
-          $codeChanges = git diff --name-only "$tag..HEAD" | Where-Object {
-            $_ -notmatch '^(README|LICENSE|CHANGELOG|\.github/workflows|docs/|__tests__/|tests/|Tests/|\.md$|\.txt$)'
+
+          # Files that do not change what users of the action run
+          $ignoredFiles = '^(\.github/|docs/|__tests__/|tests/|README|LICENSE|CHANGELOG|CODEOWNERS)|\.md$'
+
+          # Node actions run from their committed files (like dist), so package.json and the lockfile
+          # only matter once those files are rebuilt. Other actions can install from them at runtime.
+          $actionFile = @('action.yml', 'action.yaml') | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if ($actionFile -and (Select-String -Path $actionFile -Pattern '^\s+using:\s*[''"]?node' -Quiet)) {
+            $ignoredFiles += '|^package(-lock)?\.json$'
           }
-          
+
+          # Check for changes to the action itself
+          $codeChanges = @(git diff --name-only "$tag..HEAD" | Where-Object { $_ -notmatch $ignoredFiles })
           $hasCodeChanges = $codeChanges.Count -gt 0
           echo "Code changes found: $hasCodeChanges"
-          if ($hasCodeChanges) {
-            echo "Changed files:"
-            $codeChanges | ForEach-Object { echo "  - $_" }
-          }
-          
-          # Check for security-related dependency updates
-          $commits = git log "$tag..HEAD" --pretty=format:"%s"
-          $securityUpdates = $commits | Where-Object {
-            $_ -match '(security|vulnerability|CVE-|GHSA-|dependabot.*security)' -or
-            $_ -match 'Bump.*from.*\(security\)' -or
-            $_ -match '\[security\]'
-          }
-          
+          $codeChanges | ForEach-Object { echo "  - $_" }
+
+          # Security updates only matter when the action itself changed, as the fix is not shipped otherwise.
+          # The step-security organization name is removed first, as every harden-runner update would match on it.
+          $securityUpdates = @(git log "$tag..HEAD" --no-merges --pretty=format:"%s" | Where-Object {
+            $hasCodeChanges -and ($_ -replace 'step-security/') -match '(security|vulnerability|CVE-|GHSA-)'
+          })
           $hasSecurityUpdates = $securityUpdates.Count -gt 0
           echo "Security updates found: $hasSecurityUpdates"
-          if ($hasSecurityUpdates) {
-            echo "Security-related commits:"
-            $securityUpdates | ForEach-Object { echo "  - $_" }
-          }
-          
+          $securityUpdates | ForEach-Object { echo "  - $_" }
+
           # Determine if release is needed
-          if ($hasCodeChanges -or $hasSecurityUpdates) {
-            $reasons = @()
-            if ($hasCodeChanges) { $reasons += "code changes to the action" }
+          if ($hasCodeChanges) {
+            $reasons = @("code changes to the action")
             if ($hasSecurityUpdates) { $reasons += "security-related dependency updates" }
             
             $reasonText = $reasons -join " and "
@@ -108,14 +98,13 @@ jobs:
             echo "has_code_changes=$hasCodeChanges" >> $env:GITHUB_OUTPUT
             echo "has_security_updates=$hasSecurityUpdates" >> $env:GITHUB_OUTPUT
             
-            $tag = $($info.Split("-"))[0]
             echo "tag=$tag" >> $env:GITHUB_OUTPUT
-            $version = $tag.Substring(1)
+            $version = $tag.TrimStart('v')
             echo "version=$version" >> $env:GITHUB_OUTPUT
           }
           else {
             echo "❌ No release needed - no code changes or security updates found"
-            echo "   (Only found non-code changes like docs, workflows, or tests)"
+            echo "   (Only found changes like docs, workflows, tests, or dependency files that are not shipped)"
             echo "newrelease=false" >> $env:GITHUB_OUTPUT
           }
       
@@ -141,7 +130,7 @@ jobs:
           echo "## ℹ️ No Release Needed" >> $env:GITHUB_STEP_SUMMARY
           echo "" >> $env:GITHUB_STEP_SUMMARY
           echo "No code changes or security updates detected since last release." >> $env:GITHUB_STEP_SUMMARY
-          echo "Only documentation, workflow, or test changes found." >> $env:GITHUB_STEP_SUMMARY
+          echo "Only documentation, workflow, test, or unshipped dependency file changes found." >> $env:GITHUB_STEP_SUMMARY
           
       # if yes, call the api to create a new release
       # fetch new release tag first (sem ver? or do we need to check if we made breaking changes? Should not be breaking if all it is, are dependency updates?
@@ -189,7 +178,7 @@ jobs:
             $commitLine = "- $message ([$hash](https://github.com/${{ github.repository }}/commit/$hash)) by @$author on $date"
             
             # Check if it's a security-related update
-            $isSecurity = $message -match '(security|vulnerability|CVE-|GHSA-|dependabot.*security|\[security\])'
+            $isSecurity = ($message -replace 'step-security/') -match '(security|vulnerability|CVE-|GHSA-)'
             
             # Check if it's a dependency update
             $isDependency = $message -match '^(build|chore|ci)\(deps'
@@ -268,22 +257,34 @@ jobs:
           echo "fix_count=$($fixes.Count)" >> $env:GITHUB_OUTPUT
 
       - name: Generate an SBOM for the repo
+        id: sbom
         if: steps.needs-release.outputs.newrelease == 'true'
+        # the release issue is more important than the SBOM
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        shell: pwsh
         run: |
-          # install the extension
-          gh ext install advanced-security/gh-sbom
-          
-          # run it for an SPDX SBOM
-          $sbom = gh sbom -l | ConvertFrom-Json
-          $sbom | ConvertTo-Json -Depth 100 | Out-File -FilePath sbom-spdx.json -Encoding utf8
-          
-          # run it for a CycloneDX SBOM
-          $sbom = gh sbom -c -l | ConvertFrom-Json
-          $sbom | ConvertTo-Json -Depth 100 | Out-File -FilePath sbom-cyclonedx.json -Encoding utf8
-          
+          gh ext install advanced-security/gh-sbom --pin v0.1.1
+
+          # The SBOM API can return a temporary 502, so retry before giving up
+          function Save-Sbom {
+            param([string[]]$Arguments, [string]$Path)
+
+            for ($attempt = 1; $attempt -le 3; $attempt++) {
+              $sbom = gh sbom @Arguments
+              if ($LASTEXITCODE -eq 0) {
+                $sbom | ConvertFrom-Json | ConvertTo-Json -Depth 100 | Out-File -FilePath $Path -Encoding utf8
+                return
+              }
+              Write-Host "::warning::gh sbom $Arguments failed (attempt $attempt of 3)"
+              if ($attempt -lt 3) { Start-Sleep -Seconds (5 * $attempt) }
+            }
+            throw "Could not generate $Path"
+          }
+
+          Save-Sbom -Arguments '-l' -Path sbom-spdx.json
+          Save-Sbom -Arguments '-c', '-l' -Path sbom-cyclonedx.json
+
           echo "✅ SBOM files generated" >> $env:GITHUB_STEP_SUMMARY
 
       - name: Create release issue
@@ -354,35 +355,68 @@ jobs:
           - [ ] Close this issue after release is published
           
           ### 📦 SBOM Information
-          SBOM files have been generated and are available in the workflow artifacts:
-          - SPDX format: ``sbom-spdx.json``
-          - CycloneDX format: ``sbom-cyclonedx.json``
+          $(if ("${{ steps.sbom.outcome }}" -eq "success") {
+            "SBOM files (SPDX and CycloneDX) are available in the workflow artifacts."
+          } else {
+            "⚠️ The SBOM files could not be generated in this run."
+          })
           
           ### 🤖 Automation Note
           This issue was automatically created by the [time-for-new-release workflow](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}).
           
-          **Release criteria**: This workflow only creates release issues when there are:
-          1. Code changes to the action itself (not just docs or tests), OR
-          2. Security-related dependency updates
+          **Release criteria**: This workflow only creates release issues when the action itself changed, not for just docs, tests, workflows, or dependency files that are not shipped.
           
           Once the release is published, this issue can be closed.
           "@
           
-          # Determine labels
+          # Determine labels, and create the ones that are missing in this repo
           $labels = @("release", "automated")
           if ("${{ steps.needs-release.outputs.has_security_updates }}" -eq "true") {
             $labels += "security"
           }
-          
-          # Create the issue
-          $labelsArg = ($labels | ForEach-Object { "--label `"$_`"" }) -join " "
-          
-          Invoke-Expression "gh issue create --title `"🚀 Release ${{ steps.new-version.outputs.newtag }}`" --body `$body $labelsArg"
-          
-          echo "✅ Release issue created" >> $env:GITHUB_STEP_SUMMARY
+          $existingLabels = gh label list --limit 200 --json name --jq '.[].name'
+          if ($LASTEXITCODE -ne 0) { throw "Failed to list the labels" }
+          $labels | Where-Object { $_ -notin $existingLabels } | ForEach-Object {
+            gh label create $_
+            if ($LASTEXITCODE -ne 0) { throw "Failed to create label [$_]" }
+          }
+
+          $titlePrefix = "🚀 Release "
+          $title = $titlePrefix + "${{ steps.new-version.outputs.newtag }}"
+          $body | Out-File -FilePath release-issue-body.md -Encoding utf8
+
+          # Find the open release issues this workflow created before
+          $issueList = gh issue list --state open --label release --label automated --limit 100 --json number,title
+          if ($LASTEXITCODE -ne 0) { throw "Failed to list the release issues, not creating a possible duplicate" }
+          $openIssues = @($issueList | ConvertFrom-Json | Where-Object { $_.title.StartsWith($titlePrefix) } | Sort-Object number -Descending)
+          $existing = $openIssues | Where-Object { $_.title -eq $title } | Select-Object -First 1
+
+          if ($existing) {
+            # Refresh the newest issue for this version instead of creating a duplicate
+            $number = $existing.number
+            $labelArgs = $labels | ForEach-Object { "--add-label"; $_ }
+            gh issue edit $number --body-file release-issue-body.md @labelArgs
+            if ($LASTEXITCODE -ne 0) { throw "Failed to update issue #$number" }
+            echo "♻️ Updated release issue #$number" >> $env:GITHUB_STEP_SUMMARY
+          }
+          else {
+            $labelArgs = $labels | ForEach-Object { "--label"; $_ }
+            $issueUrl = gh issue create --title $title --body-file release-issue-body.md @labelArgs
+            if ($LASTEXITCODE -ne 0) { throw "Failed to create the release issue" }
+            $number = [int]($issueUrl | Select-Object -Last 1).Split('/')[-1]
+            echo "✅ Release issue created: #$number" >> $env:GITHUB_STEP_SUMMARY
+          }
+
+          # Close older duplicates and issues for versions that are no longer next
+          $openIssues | Where-Object { $_.number -ne $number } | ForEach-Object {
+            gh issue close $_.number --reason "not planned" --comment "Superseded by #$number."
+            if ($LASTEXITCODE -ne 0) { throw "Failed to close issue #$($_.number)" }
+            echo "🧹 Closed superseded release issue #$($_.number)" >> $env:GITHUB_STEP_SUMMARY
+          }
 
       - name: Upload SBOM artifacts
         if: steps.needs-release.outputs.newrelease == 'true'
+        continue-on-error: true
         uses: actions/upload-artifact@v7.0.2
         with:
           name: sbom-files
