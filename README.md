@@ -10,9 +10,9 @@ This repository contains shared workflows that can be used across all `devops-ac
 **Purpose**: Automatically detect when it's time to release a new version and create a detailed issue
 
 **Features**:
-- Detects commits since last release
+- Detects changes to the action since the last release, and ignores docs, tests, workflows and (for Node actions) `package.json` and lockfile changes that are not shipped
 - Generates categorized changelog
-- Creates GitHub issues with release information
+- Keeps one open GitHub issue with release information: updates it on every run and closes older duplicates
 - Generates SBOM files for security
 - Supports configurable commit thresholds
 
