@@ -6,25 +6,25 @@ workflows:
     '.github/workflows/actionlint.yml':
         - 'actions/checkout@v7.0.1'
         - 'devops-actions/actionlint@v2.0.1'
-        - 'step-security/harden-runner@v2.24.0'
+        - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/actions-dependencies.yml':
         - 'actions/checkout@v7.0.1'
         - 'jessehouwing/actions-dependency-submission@v2.0.2'
-        - 'step-security/harden-runner@v2.24.0'
+        - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/actions-example-checker.yml':
         - 'actions/checkout@v7.0.1'
         - 'jessehouwing/actions-example-checker@v0.0.12'
-        - 'step-security/harden-runner@v2.24.0'
+        - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/approve-dependabot-pr.yml':
         - 'dependabot/fetch-metadata@v3.1.0'
-        - 'step-security/harden-runner@v2.24.0'
+        - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/dependency-review.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/dependency-review-action@v5.0.1'
-        - 'step-security/harden-runner@v2.24.0'
+        - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/issue-pr-tag.yml':
         - 'devops-actions/issue-comment-tag@v1.0.0'
-        - 'step-security/harden-runner@v2.24.0'
+        - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/openssf-scorecard-monitor.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.5.0'
@@ -33,35 +33,35 @@ workflows:
         - 'devops-actions/load-dependents-count@v1.0.1'
         - 'ossf/scorecard-monitor@v2.0.0-beta8'
         - 'peter-evans/create-pull-request@v8.1.4'
-        - 'step-security/harden-runner@v2.24.0'
+        - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/rw-ossf-scorecard.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
         - 'github/codeql-action@v4.39.7'
         - 'ossf/scorecard-action@v2.6.0'
-        - 'step-security/harden-runner@v2.24.0'
+        - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/rw-release-attestation.yml':
         - 'actions/attest@v4.2.2'
         - 'actions/checkout@v7.0.1'
         - 'anchore/sbom-action@v0.24.4'
-        - 'step-security/harden-runner@v2.24.0'
+        - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/secure-inputs.yml':
         - 'devops-actions/secure-action-inputs@v2.0.1'
-        - 'step-security/harden-runner@v2.24.0'
+        - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/time-for-new-release.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
         - 'rajbos-actions/simple-semver@v0.1.1'
-        - 'step-security/harden-runner@v2.24.0'
+        - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/update-scope.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.5.0'
         - 'devops-actions/load-available-actions@v4.0.0'
         - 'peter-evans/create-pull-request@v8.1.4'
-        - 'step-security/harden-runner@v2.24.0'
+        - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/validate-npm-token.yml':
         - 'actions/setup-node@v7.2.0'
-        - 'step-security/harden-runner@v2.24.0'
+        - 'step-security/harden-runner@v2.24.1'
 dependencies:
     'actions/attest@v4.2.2':
         ref: 'v4.2.2'
@@ -168,8 +168,8 @@ dependencies:
         commit: 'sha1-967d66a65b0c5afae2a815ab2d311f66a32293ab'
         owner_id: 77694233
         repo_id: 609878641
-    'step-security/harden-runner@v2.24.0':
-        ref: 'v2.24.0'
-        commit: 'sha1-a0aec960f8e7f7f2a0335a089fb53d28a4bedeab'
+    'step-security/harden-runner@v2.24.1':
+        ref: 'v2.24.1'
+        commit: 'sha1-2729a7c62761011636927c1fdd6ae297c79cf96c'
         owner_id: 88700172
         repo_id: 422287306
