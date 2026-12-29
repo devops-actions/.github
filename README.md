@@ -50,6 +50,28 @@ gh attestation verify <file> --repo devops-actions/<repo> \
   --signer-workflow devops-actions/.github/.github/workflows/rw-release-attestation.yml
 ```
 
+### 🔢 Version check
+**Workflow**: `rw-version-check.yml`  
+**Purpose**: Check that a repo only uses full version tags, after a release is published
+
+**Features**:
+- Every version tag is a full version like `v1.2.3`. Moving tags like `v1` or `v1.2` are reported
+- Every version has a published, immutable release
+- The highest version is marked as the latest release
+- `first-major` skips older major versions, for example from before immutable releases were turned on
+
+**Usage** (in the workflow that publishes the release):
+```yaml
+jobs:
+  version-check:
+    needs: release
+    permissions:
+      contents: read
+    uses: devops-actions/.github/.github/workflows/rw-version-check.yml@<sha> # vX.Y.Z
+    with:
+      first-major: 3
+```
+
 ### 🏷️ Issue/PR Tagging
 **Workflow**: `issue-pr-tag.yml`  
 **Purpose**: Automatically tag team members in issues or pull requests

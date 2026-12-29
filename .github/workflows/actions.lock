@@ -45,6 +45,8 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'anchore/sbom-action@v0.24.4'
         - 'step-security/harden-runner@v2.24.1'
+    '.github/workflows/rw-version-check.yml':
+        - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/secure-inputs.yml':
         - 'devops-actions/secure-action-inputs@v2.0.1'
         - 'step-security/harden-runner@v2.24.1'
