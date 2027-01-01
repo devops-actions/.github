@@ -85,6 +85,6 @@ jobs:
         # - Variation Selectors Supplement (U+E0100-E01EF) — Glassworm attack vector
         # - BiDi overrides (Trojan Source), shell injection, template injection
         # - Prompt injection patterns targeting AI agents in CI/CD pipelines
-        uses: devops-actions/secure-action-inputs@v2.1.0
+        uses: devops-actions/secure-action-inputs@v2.1.1
         with:
           ignore: ${{ inputs.ignore }}

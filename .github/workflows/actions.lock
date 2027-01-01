@@ -48,7 +48,7 @@ workflows:
     '.github/workflows/rw-version-check.yml':
         - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/secure-inputs.yml':
-        - 'devops-actions/secure-action-inputs@v2.1.0'
+        - 'devops-actions/secure-action-inputs@v2.1.1'
         - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/time-for-new-release.yml':
         - 'actions/checkout@v7.0.1'
@@ -130,9 +130,9 @@ dependencies:
         commit: 'sha1-bca32b6ebb167983f11d275f4eb7ad7497b657bc'
         owner_id: 94139416
         repo_id: 1196328371
-    'devops-actions/secure-action-inputs@v2.1.0':
-        ref: 'v2.1.0'
-        commit: 'sha1-6f79f59272e86367d079ce6b0b6fc71994a230a9'
+    'devops-actions/secure-action-inputs@v2.1.1':
+        ref: 'v2.1.1'
+        commit: 'sha1-86b5b8e81a152f4045f1ff0eba9e770a922dc613'
         owner_id: 94139416
         repo_id: 1189880508
     'github/codeql-action@v4.39.7':
