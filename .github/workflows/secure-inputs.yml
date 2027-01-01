@@ -12,9 +12,46 @@ name: Secure Action Inputs Scan
 #
 # Callers: add .github/workflows/secure-inputs.yml in each repo, triggering on
 # pull_request, issues, and issue_comment events.
+#
+#   jobs:
+#     scan:
+#       permissions:
+#         contents: read
+#         issues: write
+#         pull-requests: write
+#       uses: devops-actions/.github/.github/workflows/secure-inputs.yml@<sha> # vX.Y.Z
+#       with:
+#         ignore: |   # optional, for known false positives
+#           rule:homoglyph field:pull_request.title
 
 on:
   workflow_call:
+    inputs:
+      ignore:
+        description: >-
+          Findings to ignore, one entry per line: 'rule:<name>', 'field:<path>', or both on
+          one line to ignore a rule in one field only. Lines that start with '#' are comments.
+          Never build this value from event data. Empty by default: nothing is ignored.
+        type: string
+        required: false
+        default: ''
+    # The outputs are also set when the scan fails. Read them in a job with `if: always()`.
+    outputs:
+      findings-count:
+        description: "Total number of findings (blocking and warning), without ignored findings."
+        value: ${{ jobs.scan-inputs.outputs.findings-count }}
+      blocking-count:
+        description: "Number of blocking findings. The scan job fails when this is higher than 0."
+        value: ${{ jobs.scan-inputs.outputs.blocking-count }}
+      warning-count:
+        description: "Number of warning findings."
+        value: ${{ jobs.scan-inputs.outputs.warning-count }}
+      ignored-count:
+        description: "Number of findings suppressed by the 'ignore' input."
+        value: ${{ jobs.scan-inputs.outputs.ignored-count }}
+      highest-severity:
+        description: "'blocking', 'warning' or 'none', or 'unknown' when the payload could not be scanned."
+        value: ${{ jobs.scan-inputs.outputs.highest-severity }}
 
 permissions:
   contents: read
@@ -29,6 +66,12 @@ jobs:
       contents: read
       issues: write
       pull-requests: write
+    outputs:
+      findings-count: ${{ steps.scan.outputs.findings-count }}
+      blocking-count: ${{ steps.scan.outputs.blocking-count }}
+      warning-count: ${{ steps.scan.outputs.warning-count }}
+      ignored-count: ${{ steps.scan.outputs.ignored-count }}
+      highest-severity: ${{ steps.scan.outputs.highest-severity }}
     steps:
       - name: Harden the runner (Audit all outbound calls)
         uses: step-security/harden-runner@v2.24.1
@@ -36,9 +79,12 @@ jobs:
           egress-policy: audit
 
       - name: Scan event inputs for attack vectors
+        id: scan
         # Scans the full GitHub event payload (GITHUB_EVENT_PATH) for:
         # - Hidden Unicode incl. Tag Characters (U+E0000-E007F) — AI instruction embedding
         # - Variation Selectors Supplement (U+E0100-E01EF) — Glassworm attack vector
         # - BiDi overrides (Trojan Source), shell injection, template injection
         # - Prompt injection patterns targeting AI agents in CI/CD pipelines
-        uses: devops-actions/secure-action-inputs@v2.0.1
+        uses: devops-actions/secure-action-inputs@v2.1.0
+        with:
+          ignore: ${{ inputs.ignore }}
