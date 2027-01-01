@@ -72,6 +72,38 @@ jobs:
       first-major: 3
 ```
 
+### 🛡️ Secure inputs scan
+**Workflow**: `secure-inputs.yml`  
+**Purpose**: Scan the event payload for hidden Unicode, injection patterns and other attack vectors with [secure-action-inputs](https://github.com/devops-actions/secure-action-inputs)
+
+**Usage** (in a workflow triggered by `pull_request`, `issues` and `issue_comment`):
+```yaml
+jobs:
+  scan:
+    permissions:
+      contents: read
+      issues: write          # post the result as a comment
+      pull-requests: write   # post the result as a comment
+    uses: devops-actions/.github/.github/workflows/secure-inputs.yml@<sha> # vX.Y.Z
+    # with:
+    #   ignore: |            # optional, for known false positives
+    #     rule:homoglyph field:pull_request.title
+```
+
+| Input | Default | Description |
+|-------|---------|-------------|
+| `ignore` | _(empty)_ | Findings to ignore, one entry per line: `rule:<name>`, `field:<path>`, or both. See [Ignoring findings](https://github.com/devops-actions/secure-action-inputs#ignoring-findings). Never build this value from event data |
+
+| Output | Description |
+|--------|-------------|
+| `findings-count` | Total number of findings: blocking plus warning, without ignored findings |
+| `blocking-count` | Number of blocking findings. The scan fails when this is higher than 0 |
+| `warning-count` | Number of warnings |
+| `ignored-count` | Number of findings suppressed by `ignore` |
+| `highest-severity` | `blocking`, `warning`, `none`, or `unknown` when the payload could not be scanned |
+
+The outputs are also set when the scan fails. Use `if: always()` on the job that reads them, for example with `needs.scan.outputs.blocking-count`.
+
 ### 🏷️ Issue/PR Tagging
 **Workflow**: `issue-pr-tag.yml`  
 **Purpose**: Automatically tag team members in issues or pull requests
